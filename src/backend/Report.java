@@ -1,0 +1,67 @@
+package backend;
+
+import java.time.LocalDate;
+
+public class Report {
+    private String medicineID;
+    private String medicineName;
+    private String brand;
+    private String dosage;
+    private int quantity;
+    private LocalDate expirationDate;
+
+    public Report (String medicineID, String medicineName, String brand, String dosage,
+        int quantity, LocalDate expirationDate) {
+
+        if (medicineID == null || medicineID.isBlank()) {
+            throw new IllegalArgumentException("Medicine ID cannot be empty.");
+        }
+        if (medicineName == null || medicineName.isBlank()) {
+            throw new IllegalArgumentException("Medicine cannot be empty.");
+        }
+        if (brand == null || brand.isBlank()) {
+            throw new IllegalArgumentException("Brand cannot be empty.");
+        }
+        if (dosage == null || dosage.isBlank()) {
+            throw new IllegalArgumentException("Dosage cannot be empty.");
+        }
+        if (quantity < 0) {
+            throw new IllegalArgumentException("Invalid quantity.");
+        }
+        if (expirationDate == null) {
+            throw new IllegalArgumentException("Invalid expiration date.");
+        }
+
+        this.medicineID = medicineID;
+        this.medicineName = medicineName;
+        this.brand = brand;
+        this.dosage = dosage;
+        this.quantity = quantity;
+        this.expirationDate = expirationDate;
+    }
+
+    public String getMedicineID() {
+        return medicineID;
+    }
+
+    public String getMedicineName() {
+        return medicineName;
+    }
+
+    public String getBrand() {
+        return brand;
+    }
+
+    public String getDosage() {
+        return dosage;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public LocalDate getExpirationDate() {
+        return expirationDate;
+    }
+
+}

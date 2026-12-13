@@ -5,18 +5,12 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Customer {
-    private String customerName;
+public class Customer extends User {
     private String contact;
 
     public Customer (String customerName, String contact) {
-
-        if (customerName == null || customerName.isBlank()) {
-            throw new IllegalArgumentException("Invalid customer name.");
-        }
+        super(customerName);
         checkContact(contact);
-        
-        this.customerName = customerName.trim();
         this.contact = contact.trim();
     }
 
@@ -57,13 +51,12 @@ public class Customer {
         return inventory.getAvailableMedicines();
     }
 
-    public Appointment createAppointment(String medicineName, String brand, String dosage,
-            int quantity, LocalDate pickupDate, LocalTime pickupTime,
-            AppointmentScheduler scheduler, Inventory inventory) {
+    public Appointment createAppointment(String medicineName, String brand, String dosage, int quantity, 
+        LocalDate pickupDate, LocalTime pickupTime, AppointmentScheduler scheduler, Inventory inventory) {
         if (scheduler == null) {
             throw new IllegalArgumentException("Scheduler is required.");
         }
-        Appointment appointment = Appointment.createAppointment(customerName, contact,
+        Appointment appointment = Appointment.createAppointment(getName(), getContact(),
                 medicineName, brand, dosage, quantity, pickupDate, pickupTime);
         scheduler.confirmAppointment(appointment, inventory);
         return appointment;
@@ -75,7 +68,7 @@ public class Customer {
         }
         List<Appointment> mine = new ArrayList<>();
         for (Appointment appointment : scheduler.getAppointmentList()) {
-            if (appointment.getCustomerName().equalsIgnoreCase(customerName)
+            if (appointment.getCustomerName().equalsIgnoreCase(getName())
                     && appointment.getContact().equalsIgnoreCase(contact)) {
                 mine.add(appointment);
             }
@@ -83,8 +76,12 @@ public class Customer {
         return mine;
     }
 
+    @Override
+    public String getRole() {
+        return "Customer";
+    }
     public String getCustomerName() {
-        return customerName;
+        return getName();
     }
 
     public String getContact() {

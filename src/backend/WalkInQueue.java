@@ -5,25 +5,22 @@ import java.util.List;
 
 public class WalkInQueue {
     private int queueNumber;
-    private String customerName;
-    private String contact;
     private String medicineName;
     private String brand;
     private String dosage;
     private int quantity;
-    private String customerType;
     private String queueStatus;
+    private Customer customer;
 
-    public WalkInQueue (int queueNumber, String customerName, String contact, String medicineName, String brand, 
-        String dosage, int quantity, String customerType, String queueStatus) {
+    public WalkInQueue (int queueNumber, Customer customer, String medicineName, String brand, 
+        String dosage, int quantity, String queueStatus) {
 
         if (queueNumber <= 0) {
             throw new IllegalArgumentException("Invalid queue number.");
         }
-        if (customerName == null || customerName.isBlank()) {
-            throw new IllegalArgumentException("Customer name cannot be empty.");
+        if (customer == null) {
+            throw new IllegalArgumentException("Customer is required.");
         }
-        Customer.checkContact(contact);
         if (medicineName == null || medicineName.isBlank()) {
             throw new IllegalArgumentException("Medicine cannot be empty.");
         }
@@ -36,17 +33,8 @@ public class WalkInQueue {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Invalid quantity.");
         }
-        if (customerType == null || customerType.isBlank()) {
-            throw new IllegalArgumentException("Invalid customer type.");
-        }
         if (queueStatus == null || queueStatus.isBlank()) {
             throw new IllegalArgumentException("Invalid queue status.");
-        }
-        if (!customerType.trim().equalsIgnoreCase("Regular")
-                && !customerType.trim().equalsIgnoreCase("Senior")
-                && !customerType.trim().equalsIgnoreCase("PWD")
-                && !customerType.trim().equalsIgnoreCase("Pregnant")) {
-            throw new IllegalArgumentException("Invalid customer type. Must be Regular, Senior, PWD, or Pregnant.");
         }
         if (!queueStatus.trim().equalsIgnoreCase("Waiting")
                 && !queueStatus.trim().equalsIgnoreCase("Completed")) {
@@ -54,25 +42,23 @@ public class WalkInQueue {
         }
 
         this.queueNumber = queueNumber;
-        this.customerName = customerName.trim();
-        this.contact = contact.trim();
+        this.customer = customer;
         this.medicineName = medicineName.trim();
         this.brand = brand.trim();
         this.dosage = dosage.trim();
         this.quantity = quantity;
-        this.customerType = customerType.trim();
         this.queueStatus = queueStatus.trim();
     }
 
 
-    public static WalkInQueue registerWalkIn(List<WalkInQueue> queue, String customerName, String contact,
-            String medicineName, String brand, String dosage, int quantity, String customerType) {
-        int number = generateQueueNumber(queue);
-        WalkInQueue entry = new WalkInQueue(number, customerName, contact, medicineName, brand,
-                dosage, quantity, customerType, "Waiting");
-        queue.add(entry);
-        return entry;
-    }
+    public static WalkInQueue registerWalkIn(List<WalkInQueue> queue, Customer customer,
+        String medicineName, String brand, String dosage, int quantity) {
+    int number = generateQueueNumber(queue);
+    WalkInQueue entry = new WalkInQueue(number, customer, medicineName, brand,
+            dosage, quantity, "Waiting");
+    queue.add(entry);
+    return entry;
+}
 
   
     public static int generateQueueNumber(List<WalkInQueue> queue) {
@@ -88,11 +74,7 @@ public class WalkInQueue {
 
     
     public int assignPriority() {
-        if (customerType.equalsIgnoreCase("Regular")) {
-            return 2;
-        } else {
-            return 1;
-        }
+        return customer.getPriority();
     }
 
    
@@ -140,12 +122,16 @@ public class WalkInQueue {
         return queueNumber;
     }
 
+    public Customer getCustomer() {
+        return customer;
+    }
+
     public String getCustomerName() {
-        return customerName;
+        return customer.getCustomerName();
     }
 
     public String getContact() {
-        return contact;
+        return customer.getContact();
     }
 
     public String getMedicineName() {
@@ -165,7 +151,7 @@ public class WalkInQueue {
     }
 
     public String getCustomerType() {
-        return customerType;
+        return customer.getCustomerType();
     }
 
     public String getQueueStatus() {

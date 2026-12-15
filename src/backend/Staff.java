@@ -30,16 +30,11 @@ public class Staff extends User {
         List<Medicine> medicines = inventory.getMedicineList();
         List<String> alerts = new ArrayList<>();
 
-        for (Report report : Report.displayLowStockMedicines(medicines)) {
-            alerts.add("Low stock: " + report.getMedicineName() + " (" + report.getQuantity() + ")");
-        }
-
-        for (Report report : Report.displayNearExpirationMedicines(medicines)) {
-            alerts.add("Near expiration: " + report.getMedicineName() + " " + report.getExpirationDate());
-        }
-
-        for (Report report : Report.displayExpiredMedicines(medicines)) {
-            alerts.add("Expired: " + report.getMedicineName() + " " + report.getExpirationDate());
+        for (ReportRule rule : Report.defaultRules()) {
+            for (Report report : Report.generate(medicines, rule)) {
+                alerts.add(rule.getName() + ": " + report.getMedicineName()
+                        + " (qty " + report.getQuantity() + ", exp " + report.getExpirationDate() + ")");
+            }
         }
         return alerts;
     }
@@ -77,7 +72,7 @@ public class Staff extends User {
     public boolean canManageOperations() {
         return true;
     }
-    
+
     @Override
     public String getRole() {
         return "Staff";

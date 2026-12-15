@@ -8,21 +8,24 @@ import java.util.Collections;
 import java.util.List;
 
 public class AppointmentScheduler {
-    private int maxAppointmentPerDay = 16;
-    private int maxAppointmentPerHour = 2;
-    private List<Appointment> appointmentList = new ArrayList<>();  
-    private List<LocalDateTime> openSlots = new ArrayList<>();       
-
-    public AppointmentScheduler() {
-    }
+    private final int maxAppointmentPerDay = 16;
+    private final int maxAppointmentPerHour = 2;
+    private final List<Appointment> appointmentList = new ArrayList<>();
+    private final List<LocalDateTime> openSlots = new ArrayList<>();
 
     public void openSlot(LocalDate date, LocalTime time) {
         checkNotPast(date, time);
         LocalDateTime slot = LocalDateTime.of(date, time);
         if (openSlots.contains(slot)) {
-            throw new IllegalArgumentException("That slot is already open.");
+            throw new IllegalArgumentException("The slot is already open.");
         }
         openSlots.add(slot);
+    }
+
+    public List<LocalDateTime> getAllSlots() {
+        List<LocalDateTime> all = new ArrayList<>(openSlots);
+        Collections.sort(all);
+        return all;
     }
 
     public List<LocalDateTime> displayCalendar() {
@@ -59,7 +62,6 @@ public class AppointmentScheduler {
                 && countByHour(date, time.getHour()) < maxAppointmentPerHour;
     }
 
-
     public void validateAppointment(Appointment appointment, Inventory inventory) {
         if (appointment == null || inventory == null) {
             throw new IllegalArgumentException("Appointment and inventory are required.");
@@ -70,7 +72,6 @@ public class AppointmentScheduler {
         if (!appointment.getStatus().equalsIgnoreCase("Pending")) {
             throw new IllegalArgumentException("A new appointment must be Pending.");
         }
-
         LocalDate date = appointment.getPickupDate();
         LocalTime time = appointment.getPickupTime();
         checkNotPast(date, time);
@@ -87,13 +88,19 @@ public class AppointmentScheduler {
         long available = inventory.getAvailableQuantity(appointment.getMedicineName(),
                 appointment.getBrand(), appointment.getDosage(), date);
         if (appointment.getQuantity() > available) {
-            throw new IllegalArgumentException("Not enough stock for this medicine.");
+            throw new IllegalArgumentException("Insufficient medicine stock.");
         }
     }
 
     public void confirmAppointment(Appointment appointment, Inventory inventory) {
         validateAppointment(appointment, inventory);
         appointmentList.add(appointment);
+    }
+
+    void addSavedAppointment(Appointment appointment) {
+        if (appointment != null && !appointmentList.contains(appointment)) {
+            appointmentList.add(appointment);
+        }
     }
 
     public Appointment getAppointment(int number) {
@@ -103,24 +110,16 @@ public class AppointmentScheduler {
         return appointmentList.get(number - 1);
     }
 
-    public List<Appointment> getAppointmentList() {
-        return new ArrayList<>(appointmentList);
-    }
-
-    public int getMaxAppointmentPerDay() {
-        return maxAppointmentPerDay;
-    }
-
-    public int getMaxAppointmentPerHour() {
-        return maxAppointmentPerHour;
-    }
+    public List<Appointment> getAppointmentList() { return new ArrayList<>(appointmentList); }
+    public int getMaxAppointmentPerDay() { return maxAppointmentPerDay; }
+    public int getMaxAppointmentPerHour() { return maxAppointmentPerHour; }
 
     private void checkNotPast(LocalDate date, LocalTime time) {
         if (date == null) {
-            throw new IllegalArgumentException("Invalid pickup date.");
+            throw new IllegalArgumentException("Enter a valid pickup date.");
         }
         if (time == null) {
-            throw new IllegalArgumentException("Invalid pickup time.");
+            throw new IllegalArgumentException("Enter a valid pickup time.");
         }
         if (LocalDateTime.of(date, time).isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("Pickup schedule cannot be in the past.");

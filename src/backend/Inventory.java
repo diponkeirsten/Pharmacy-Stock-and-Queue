@@ -13,20 +13,18 @@ public class Inventory {
         this.nextMedicineID = 1;
     }
 
-    public void addMedicine(String medicineName, String brand, String dosage, int quantity,
-            LocalDate expirationDate) {
-        String medicineID = String.format("%04d", nextMedicineID);
-        Medicine medicine = new Medicine(medicineID, medicineName, brand, dosage, quantity, expirationDate);
-        requireNotExpired(expirationDate);
-
-        Medicine existing = findMatch(medicine);
-        if (existing != null) {
-            increase(existing, quantity);
-            return;
+    public void addMedicine(String medicineName, String brand, String dosage, int quantity, LocalDate expirationDate) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Invalid quantity.");
         }
-
-        medicineList.add(medicine);
-        nextMedicineID++;
+        if (medicineName == null || medicineName.isBlank()
+                || brand == null || brand.isBlank()
+                || dosage == null || dosage.isBlank()) {
+            throw new IllegalArgumentException("Medicine name, brand, and dosage are required.");
+        }
+        if (expirationDate == null || expirationDate.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Cannot add expired medicine.");
+        }
     }
 
     public void addQuantity(String medicineName, String brand, String dosage,
@@ -132,7 +130,6 @@ public class Inventory {
         }
         throw new IllegalArgumentException("Medicine not found in inventory.");
     }
-
 
     private Medicine findMatch(Medicine wanted) {
         for (Medicine medicine : medicineList) {

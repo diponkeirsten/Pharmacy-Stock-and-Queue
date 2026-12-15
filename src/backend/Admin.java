@@ -14,14 +14,16 @@ public class Admin extends Staff {
     private void checkEmail(String email) {
         int at = email.indexOf("@");
         int dot = email.lastIndexOf(".");
-        if (email.contains(" ") || at < 1 || at != email.lastIndexOf("@")
-                || dot < at + 2 || dot == email.length() - 1) {
+        
+        if (email.contains(" ") || at < 1 || at != email.lastIndexOf("@") 
+            || dot < at + 2 || dot == email.length() - 1) {
             throw new IllegalArgumentException("Invalid email format.");
         }
     }
 
     public void registerStaff(String staffName, String password) {
         Staff staff = new Staff(staffName, password);
+        
         if (findStaff(staff.getStaffName()) != null) {
             throw new IllegalArgumentException("Staff name is already registered.");
         }
@@ -36,6 +38,7 @@ public class Admin extends Staff {
         if (staffName == null || staffName.isBlank()) {
             throw new IllegalArgumentException("Invalid staff name.");
         }
+        
         Staff staff = findStaff(staffName.trim());
         if (staff == null) {
             throw new IllegalArgumentException("Staff not found.");
@@ -63,7 +66,7 @@ public class Admin extends Staff {
 
     @Override
     public boolean canManageOperations() {
-        return true;
+        return false;
     }
 
     @Override

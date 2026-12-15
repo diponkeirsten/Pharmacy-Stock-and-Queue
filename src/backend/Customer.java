@@ -76,6 +76,14 @@ public class Customer extends User {
         return mine;
     }
 
+    public int getPriority() {
+        return 2;
+    }
+
+    public String getCustomerType() {
+        return "Regular";
+    }
+
     @Override
     public String getRole() {
         return "Customer";

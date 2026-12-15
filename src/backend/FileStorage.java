@@ -26,12 +26,14 @@ public class FileStorage {
         if (checkFileExists()) {
             return;
         }
+        
         try {
             File file = new File(fileName);
             if (!file.createNewFile()) {
                 throw new IllegalStateException("Could not create " + fileName);
             }
-        } catch (IOException e) {
+        } 
+        catch (IOException e) {
             throw new IllegalStateException("Could not create " + fileName);
         }
     }
@@ -39,6 +41,7 @@ public class FileStorage {
     public List<String> loadData() {
         requireFile();
         List<String> lines = new ArrayList<>();
+        
         try (Scanner reader = new Scanner(new File(fileName), "UTF-8")) {
             while (reader.hasNextLine()) {
                 lines.add(reader.nextLine());
@@ -47,7 +50,8 @@ public class FileStorage {
             if (reader.ioException() != null) {
                 throw new IllegalStateException("Could not read " + fileName);
             }
-        } catch (IOException e) {
+        } 
+        catch (IOException e) {
             throw new IllegalStateException("Could not read " + fileName);
         }
         return lines;

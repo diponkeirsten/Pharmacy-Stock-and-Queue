@@ -4,17 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class WalkInQueue {
-    private int queueNumber;
-    private String medicineName;
-    private String brand;
-    private String dosage;
-    private int quantity;
+    private final int queueNumber;
+    private final String medicineName;
+    private final String brand;
+    private final String dosage;
+    private final int quantity;
     private String queueStatus;
-    private Customer customer;
+    private final Customer customer;
 
-    public WalkInQueue (int queueNumber, Customer customer, String medicineName, String brand, 
-        String dosage, int quantity, String queueStatus) {
-
+    public WalkInQueue(int queueNumber, Customer customer, String medicineName, String brand,
+            String dosage, int quantity, String queueStatus) {
         if (queueNumber <= 0) {
             throw new IllegalArgumentException("Invalid queue number.");
         }
@@ -33,34 +32,35 @@ public class WalkInQueue {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Invalid quantity.");
         }
-        if (queueStatus == null || queueStatus.isBlank()) {
-            throw new IllegalArgumentException("Invalid queue status.");
-        }
-        if (!queueStatus.trim().equalsIgnoreCase("Waiting")
-                && !queueStatus.trim().equalsIgnoreCase("Completed")) {
-            throw new IllegalArgumentException("Invalid queue status.");
-        }
-
         this.queueNumber = queueNumber;
         this.customer = customer;
         this.medicineName = medicineName.trim();
         this.brand = brand.trim();
         this.dosage = dosage.trim();
         this.quantity = quantity;
-        this.queueStatus = queueStatus.trim();
+        this.queueStatus = normalizeStatus(queueStatus);
     }
 
+    private static String normalizeStatus(String status) {
+        if (status == null || status.isBlank()) {
+            throw new IllegalArgumentException("Invalid queue status.");
+        }
+        String clean = status.trim();
+        if (clean.equalsIgnoreCase("Waiting")) return "Waiting";
+        if (clean.equalsIgnoreCase("Serving")) return "Serving";
+        if (clean.equalsIgnoreCase("Completed")) return "Completed";
+        if (clean.equalsIgnoreCase("Cancelled")) return "Cancelled";
+        throw new IllegalArgumentException("Invalid queue status.");
+    }
 
     public static WalkInQueue registerWalkIn(List<WalkInQueue> queue, Customer customer,
-        String medicineName, String brand, String dosage, int quantity) {
-    int number = generateQueueNumber(queue);
-    WalkInQueue entry = new WalkInQueue(number, customer, medicineName, brand,
-            dosage, quantity, "Waiting");
-    queue.add(entry);
-    return entry;
-}
+            String medicineName, String brand, String dosage, int quantity) {
+        int number = generateQueueNumber(queue);
+        WalkInQueue entry = new WalkInQueue(number, customer, medicineName, brand, dosage, quantity, "Waiting");
+        queue.add(entry);
+        return entry;
+    }
 
-  
     public static int generateQueueNumber(List<WalkInQueue> queue) {
         if (queue == null) {
             throw new IllegalArgumentException("Queue is required.");
@@ -72,12 +72,10 @@ public class WalkInQueue {
         return highest + 1;
     }
 
-    
     public int assignPriority() {
         return customer.getPriority();
     }
 
-   
     public static List<WalkInQueue> arrangeQueue(List<WalkInQueue> queue) {
         if (queue == null) {
             throw new IllegalArgumentException("Queue is required.");
@@ -85,7 +83,6 @@ public class WalkInQueue {
         List<WalkInQueue> arranged = new ArrayList<>();
         for (WalkInQueue entry : queue) {
             if (entry.getQueueStatus().equalsIgnoreCase("Waiting")) {
-    
                 int position = 0;
                 while (position < arranged.size() && isServedBefore(arranged.get(position), entry)) {
                     position++;
@@ -103,59 +100,47 @@ public class WalkInQueue {
         return first.getQueueNumber() <= second.getQueueNumber();
     }
 
-
     public void updateQueueStatus(String newStatus, Inventory inventory) {
-        if (newStatus == null || !newStatus.trim().equalsIgnoreCase("Completed")) {
-            throw new IllegalArgumentException("The next status must be Completed.");
+        String clean = normalizeStatus(newStatus);
+        if ("Completed".equalsIgnoreCase(queueStatus) || "Cancelled".equalsIgnoreCase(queueStatus)) {
+            throw new IllegalArgumentException("Transaction is already finalized.");
         }
-        if (inventory == null) {
-            throw new IllegalArgumentException("Inventory is required.");
+        if ("Completed".equalsIgnoreCase(clean)) {
+            if (inventory == null) {
+                throw new IllegalArgumentException("Inventory is required.");
+            }
+            inventory.deductStock(medicineName, brand, dosage, quantity);
         }
-        if (queueStatus.equalsIgnoreCase("Completed")) {
-            throw new IllegalArgumentException("Transaction is already completed.");
-        }
-        inventory.deductStock(medicineName, brand, dosage, quantity);
-        queueStatus = "Completed";
+        this.queueStatus = clean;
     }
 
-    public int getQueueNumber() {
-        return queueNumber;
+    public int getQueueNumber() { 
+        return queueNumber; 
     }
-
     public Customer getCustomer() {
-        return customer;
+        return customer; 
     }
-
-    public String getCustomerName() {
-        return customer.getCustomerName();
+    public String getCustomerName() { 
+        return customer.getCustomerName(); 
     }
-
-    public String getContact() {
-        return customer.getContact();
+    public String getContact() { 
+        return customer.getContact(); 
     }
-
-    public String getMedicineName() {
-        return medicineName;
-    } 
-
-    public String getBrand() {
-        return brand;
+    public String getMedicineName() { 
+        return medicineName; 
     }
-
-    public String getDosage() {
-        return dosage;
+    public String getBrand() { 
+        return brand; 
     }
-
-    public int getQuantity() {
-        return quantity;
+    public String getDosage() { 
+        return dosage; }
+    public int getQuantity() { 
+        return quantity; 
     }
-
-    public String getCustomerType() {
-        return customer.getCustomerType();
+    public String getCustomerType() { 
+        return customer.getCustomerType(); 
     }
-
-    public String getQueueStatus() {
-        return queueStatus;
+    public String getQueueStatus() { 
+        return queueStatus; 
     }
-
 }

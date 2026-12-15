@@ -30,8 +30,8 @@ public class PharmacyApp {
         }
         List<String> lines = new ArrayList<>();
         for (Medicine m : inventory.getMedicineList()) {
-            lines.add(m.getMedicineName() + "|" + m.getBrand() + "|" + m.getDosage()
-                    + "|" + m.getQuantity() + "|" + m.getExpirationDate());
+            lines.add(m.getMedicineName() + "|" + m.getBrand() + "|" + m.getDosage() 
+            + "|" + m.getQuantity() + "|" + m.getExpirationDate());
         }
         medicineFile.createFile();
         medicineFile.saveData(lines);
@@ -132,11 +132,10 @@ public class PharmacyApp {
         return lines;
     }
 
-    public String bookAppointment(String name, String contact, String medicine, String brand,
-                                  String dosage, int quantity, LocalDate date, LocalTime time) {
+    public String bookAppointment(String name, String contact, String medicine, String brand, String dosage, 
+        int quantity, LocalDate date, LocalTime time) {
         Customer customer = new Customer(name, contact);
-        Appointment appointment = customer.createAppointment(
-                medicine, brand, dosage, quantity, date, time, scheduler, inventory);
+        Appointment appointment = customer.createAppointment(medicine, brand, dosage, quantity, date, time, scheduler, inventory);
         return appointment.viewAppointment();
     }
 
@@ -168,12 +167,18 @@ public class PharmacyApp {
         saveMedicines();
     }
 
-    public int registerWalkIn(String type, String name, String contact, String medicine, String brand,
-                              String dosage, int quantity) {
+    public int registerWalkIn(String type, String name, String contact, String medicine, String brand, String dosage, int quantity) {
         requireStaff();
         Customer customer = CustomerFactory.create(type, name, contact);
-        WalkInQueue entry = WalkInQueue.registerWalkIn(
-                walkInQueue, customer, medicine, brand, dosage, quantity);
+        
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than zero");
+        }
+        if (quantity > inventory.getAvailableQuantity(medicine, brand, dosage, LocalDate.now())) {
+            throw new IllegalArgumentException("Insufficient medicine stock");
+        }
+        
+        WalkInQueue entry = WalkInQueue.registerWalkIn(walkInQueue, customer, medicine, brand, dosage, quantity);
         return entry.getQueueNumber();
     }
 

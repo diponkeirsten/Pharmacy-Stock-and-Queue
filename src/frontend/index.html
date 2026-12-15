@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pharmacy Stock & Queue — RHU</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#d9f2e3;--panel:#ffffff;--line:#cfe6d8;--ink:#0f2e1c;--mute:#4b6b58;--acc:#1f9d5c;--acc2:#15803d;--accd:#0f5f36;--warn:#b7791f;--bad:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+html{height:auto;min-height:100%;background:#d9f2e3}
+body,body.staff{margin:0;min-height:100vh;background:#d9f2e3;color:var(--ink);font:15px/1.5 Lexend,system-ui,sans-serif}
+body.staff{font-size:16px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #cfe6d8;background:#fff;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+h1{font-size:18px;margin:0}h2{font-size:18px;margin:0 0 12px;text-align:center}h3{font-size:15px;margin:14px 0 6px;color:var(--acc2)}
+main{max-width:720px;margin:0 auto;padding:28px 18px;min-height:calc(100% - 70px);display:flex;flex-direction:column;justify-content:center}
+.card,.stat{background:#fff;border:1px solid #cfe6d8;border-radius:18px;padding:22px;box-shadow:0 2px 8px rgba(21,128,61,.1)}
+input,select,button{font:inherit;border-radius:6px;border:1px solid #b5d6c3;padding:7px 9px;background:#fff;color:var(--ink)}
+input::placeholder{color:#7d9a89}
+button,.btn,.cta,.cta.sm,.cd.sel{background:#1f9d5c;color:#fff;border:0;font-weight:600;cursor:pointer;box-shadow:0 3px 0 #15803d;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+button:hover,.btn:hover,.cta:hover{background:#1a8c52;transform:translateY(-2px);box-shadow:0 5px 0 #15803d,0 10px 18px rgba(21,128,61,.25)}
+button:active,.btn:active,.cta:active{transform:translateY(2px);box-shadow:0 1px 0 #15803d}
+button.ghost,.btn.o,.btn-o{background:#fff;color:#15803d;border:1.5px solid #1f9d5c;box-shadow:0 3px 0 rgba(21,128,61,.25)}
+button.ghost:hover,.btn.o:hover,.btn-o:hover{background:#1f9d5c;color:#fff;transform:translateY(-1px)}
+.btn.o.del{color:#b42318;border-color:#c0392b}
+.btn.o.del:hover{background:#c0392b;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc)}
+.row{display:flex;flex-direction:column;gap:8px;margin:8px 0}.row>*{width:100%}
+.wrap{margin-top:6px}table,tbody{display:block;width:100%}table{font-size:14px}tr:first-child{display:none}tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:12px 14px;margin:8px 0;border:1px solid #cfe6d8;border-radius:12px;background:#f3faf5}td{display:block;padding:0}td:first-child{font-weight:600}td:last-child:has(button){margin-left:auto}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:8px;display:none;color:#fff!important;box-shadow:0 6px 18px rgba(0,0,0,.2);z-index:40}
+.hint{color:var(--mute);font-size:13px}
+.ic{width:18px;height:18px;flex:none}
+.logo{width:34px;height:34px;border-radius:50%;background:#1f9d5c;display:grid;place-items:center;color:#fff;flex:none;box-shadow:none}
+.logo .ic{width:18px;height:18px;stroke-width:2.6}
+.brand{display:flex!important;gap:10px;align-items:center;font-weight:600;font-size:18px;margin-bottom:8px}
+.brand small{display:block;font-size:11px;letter-spacing:.1em;color:var(--mute);font-weight:400}
+.fac{border:1px solid #cfe6d8;border-radius:12px;padding:14px;margin-bottom:8px;background:#f3faf5;display:flex;flex-direction:column;gap:3px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:6px}
+.nav{gap:14px;align-items:center;justify-content:flex-start!important;background:transparent;color:var(--mute);text-align:left;font-weight:400;padding:12px 14px;font-size:16px;border-radius:10px;display:flex;border:1px solid transparent;box-shadow:none;transform:none}
+.nav:hover{background:rgba(31,157,92,.08);box-shadow:none;transform:none}
+.nav.on{background:#fff;color:#15803d;border-color:#9fd4b6;box-shadow:none;transform:none}
+.nav .badge{margin-left:auto}
+.av{width:42px;height:42px;border-radius:10px;background:#d3f0de;display:grid;place-items:center;font-weight:600;font-size:15px;color:var(--accd);flex:none}
+.iconbtn{background:#fff;border:1px solid #cfe6d8;color:#15803d;padding:9px;border-radius:10px;display:grid;place-items:center;box-shadow:none;transform:none}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid #cfe6d8;border-radius:10px;padding:0 12px;background:#f3faf5;width:260px;font-size:15px;color:var(--mute)}
+.srch input{border:0;background:transparent;padding:11px 0;width:100%}
+.tright{display:flex;gap:12px;align-items:center}
+.sq{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;flex:none}
+.g{background:#d3f0de;color:var(--acc2)}.y{background:#fbe9c2;color:#a16207}.b{background:#dbe9fb;color:#1d5fbf}.p{background:#e8e0fb;color:#6d3fd0}
+.btn-o{background:#fff;color:#15803d;border:1.5px solid #1f9d5c;border-radius:8px;padding:8px 16px;font-weight:400;font-size:15px;display:inline-flex;gap:6px;align-items:center;box-shadow:0 3px 0 rgba(21,128,61,.25)}
+.btn-o:hover{background:#1f9d5c;color:#fff}
+.card h3{color:var(--ink);margin:0 0 4px;font-size:19px}
+body.staff header{display:none}
+body.staff main{max-width:none;padding:0;display:block}
+body.staff #app{background:none;border:0;box-shadow:none;padding:0;border-radius:0}
+.shell{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+.side{padding:18px 14px;border-right:1px solid #cfe6d8;background:#fff;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow:auto}
+.badge{background:#d3f0de;border-radius:6px;padding:0 7px;font-size:12px;color:var(--accd)}
+.me{margin-top:auto;border-top:1px solid #cfe6d8;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.me .iconbtn{margin-left:12px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 32px;border-bottom:1px solid #cfe6d8;background:#fff}
+.top h2{font-size:24px}
+.content{padding:22px 32px;max-width:none}
+.content h2{text-align:left}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hd p{margin:0}
+.cta.sm{width:auto;margin:0;padding:12px 18px;border-radius:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:18px 0}
+.stat{text-align:left;display:flex;flex-direction:column;gap:2px;color:var(--ink);font-weight:400;padding:20px}
+.stat b{font-size:36px;line-height:1.2}
+.list{list-style:none;margin:4px 0;padding:0;display:grid;gap:10px}
+.list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:14px 16px;border:1px solid #cfe6d8;border-radius:12px;background:#f3faf5}
+.list li>div{display:flex;flex-direction:column}
+.list li b{font-size:16px}
+.list li>div:last-child:has(button){margin-left:auto}
+.list li>.sq{display:grid;width:46px;height:46px}
+@media(max-width:820px){.shell{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid #cfe6d8;position:static;height:auto}.me{margin:0;border:0;padding:0}.top,.content{padding-left:16px;padding-right:16px}.srch{display:none}}
+.login{max-width:440px;margin:0 auto}
+.eyebrow{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2);font-weight:600}
+h2.big{font-size:34px;text-align:left;margin:4px 0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;border:1px solid #cfe6d8;border-radius:14px;background:#f3faf5;margin:20px 0 6px}
+.seg button{background:transparent;color:var(--ink);border:1px solid transparent;border-radius:10px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;font-weight:600;box-shadow:none;transform:none}
+.seg button.on{background:#fff;border-color:#9fd4b6;color:#15803d}
+.fl{display:block;font-size:13px;margin:16px 0 6px;color:var(--mute)}
+.big-in{width:100%;padding:13px 14px;border-radius:12px}
+.pw{position:relative}
+.pw .big-in{padding-right:44px}
+.eye-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent!important;color:#15803d!important;border:0!important;box-shadow:none!important;padding:4px 6px;display:grid;place-items:center}
+.eye-toggle:hover{transform:translateY(-50%)!important;box-shadow:none!important;background:transparent!important}
+.cta{width:100%;margin-top:24px;padding:14px;border-radius:12px;box-shadow:0 4px 0 #15803d}
+.lbl{display:block;font-size:12px;font-weight:400;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.btn{padding:11px 20px;font-size:16px;border-radius:8px}
+.btn.o{background:#fff;color:#15803d;border:1.5px solid #1f9d5c;padding:8px 16px;font-weight:400;font-size:15px;box-shadow:0 3px 0 rgba(21,128,61,.25)}
+.btn.o:hover{background:#1f9d5c;color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.card{padding:20px}
+.tcard{padding:0;overflow:hidden;margin-top:18px}
+.tw{overflow-x:auto}
+.tb,.frm{display:flex;gap:8px;align-items:center;padding:14px 20px}
+.tb{justify-content:space-between;border-bottom:1px solid #dcebe2}
+.frm{flex-wrap:wrap;border-bottom:1px solid #dcebe2}
+.frm>*{flex:1;min-width:120px}.frm .btn{flex:0}
+.frm input,.frm select,.tb input{font-size:15px;padding:10px 12px}
+.dt{width:100%;display:table;border-collapse:collapse;font-size:16px}
+.dt tbody{display:table-row-group}.dt thead{display:table-header-group}
+.dt tr,.dt tr:first-child{display:table-row;border:0;border-radius:0;margin:0;padding:0;background:none}
+.dt th,.dt td{display:table-cell;text-align:left;vertical-align:middle}
+.dt th{font-size:12.5px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid #dcebe2;padding:14px 20px}
+.dt td{border-top:1px solid #dcebe2;font-weight:400;padding:18px 20px}
+.dt tbody tr:first-child td{border-top:0}
+.dt td:first-child{font-weight:400}
+.dt small{display:block;color:var(--mute);font-size:13.5px}
+.dt select{font-size:15px!important;padding:8px 12px!important}
+.st{display:inline-block;padding:3px 11px;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap;background:#e8efe9;color:var(--mute)}
+.st.ok{background:#d3f0de;color:var(--accd)}
+.st.low,.st.amber{background:#fbe9c2;color:#92580a}
+.st.bad{background:#fbdcd8;color:#b42318}
+.st.blue{background:#dbe9fb;color:#1d5fbf}
+.st.purple{background:#e8e0fb;color:#6d3fd0}
+.low{color:#b7791f}.exp{color:#c0392b}
+.ovl{position:fixed;inset:0;background:rgba(15,46,28,.5);display:grid;place-items:center;z-index:20;padding:16px;overflow:auto}
+.md{width:100%;max-width:480px;position:relative;background:#fff;padding:26px;border:1px solid #cfe6d8}
+.md label{display:block;font-size:13.5px;color:var(--mute);margin-top:14px}
+.md input,.md select{display:block;width:100%;margin-top:6px;padding:12px;font-size:16px;color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.medbox{display:flex;gap:12px;align-items:center;border:1px solid #cfe6d8;border-radius:12px;padding:14px;margin:16px 0 0;background:#f3faf5}
+.btn.full{width:100%;margin-top:16px;padding:13px;display:flex;justify-content:center;align-items:center;gap:8px}
+.btn.full::after{content:"✓";font-weight:700}
+.x{position:absolute;top:16px;right:16px;background:transparent;color:var(--mute);padding:4px;box-shadow:none;transform:none}
+.calpop{position:absolute;inset:0;background:#fff;border-radius:18px;padding:22px;z-index:3;display:flex;flex-direction:column;gap:12px;overflow:auto;border:1px solid #cfe6d8}
+.ch{display:flex;justify-content:space-between;align-items:center}.ch b{font-size:18px}.ch button{font-size:22px;padding:2px 14px;border:1px solid #cfe6d8;background:#fff;color:#15803d;box-shadow:none;transform:none}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cg i{font-style:normal;font-size:12px;color:var(--mute);text-align:center}
+.cd{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;border-radius:10px;border:1px solid #cfe6d8;font-size:16px;padding:4px 0;background:rgba(255,255,255,.6);color:var(--ink);box-shadow:none;transform:none;font-weight:400}
+.cd small{font-size:10px;line-height:1.2;font-weight:400}
+.cd.ok{background:#c8ecd6;color:#0f5f36;border-color:rgba(31,157,92,.45);font-weight:600}
+.cd.sel{background:#1f9d5c;color:#fff;box-shadow:0 3px 0 #15803d}
+.cd.bad{background:#fde8e5;color:#b42318;border-color:rgba(220,60,50,.3)}
+.cd.off{color:var(--mute);opacity:.45}
+.cl{display:flex;gap:8px;flex-wrap:wrap;margin:0}
+.dbtn{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:6px;padding:12px;background:rgba(255,255,255,.7);color:var(--ink);border:1px solid #b5d6c3;border-radius:6px;font-weight:400;font-size:16px;box-shadow:none;transform:none}
+.slots{margin-top:18px}.sr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid #dcebe2}.sr>b{min-width:150px;font-weight:600}.sr .chips{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chip{padding:6px 12px;border:1px solid #cfe6d8;border-radius:8px;background:#d3f0de;color:var(--accd);font-size:15px}
+.chip em{font-style:normal;font-size:11px;background:var(--acc2);color:#fff;border-radius:5px;padding:0 5px;margin-left:6px}
+#who button{margin-left:16px}
+</style></head><body>
+<header><h1>💊 Pharmacy Stock & Queue · RHU</h1><span id="who" class="hint"></span></header>
+<main><section class="card" id="app"></section>
+</main>
+<div id="toast"></div>
+<script>
+const p = n => String(n).padStart(2, '0');
+const fmt = d => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return fmt(d); };
+const TODAY = day(0);
+const mon1 = () => { const d = new Date(); d.setMonth(d.getMonth() + 1); return fmt(d); };
+const MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sept','Oct','Nov','Dec'];
+const FM = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fd = x => { const [y, m, d] = String(x).split('-'); return d + ' ' + MO[(+m || 1) - 1] + ' ' + y; };
+const ld = x => { const [y, m, d] = String(x).split('-'); return d + ' ' + FM[(+m || 1) - 1] + ' ' + y; };
+const t12 = t => {
+  const [h, m] = String(t).slice(0, 5).split(':');
+  const hr = +h || 0;
+  return p(hr % 12 || 12) + ':' + (m || '00') + ' ' + (hr >= 12 ? 'PM' : 'AM');
+};
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
+    .replace(/'/g, "'");
+}
+
+const S = {
+  role: 'staff',
+  tab: 'ov',
+  panel: null,
+  eid: null,
+  q: '',
+  od: '',
+  ot: '09:00',
+  scm: '',
+  scalOpen: false,
+  book: null,
+  bd: '',
+  bq: 1,
+  cm: '',
+  calOpen: false,
+  user: null,
+  staffCreds: null,
+  state: {
+    availableMedicines: [],
+    openSlots: [],
+    allSlots: [],
+    myAppointments: [],
+    staff: [],
+    medicines: [],
+    appointments: [],
+    walkIns: [],
+    reports: []
+  }
+};
+
+function toast(m, ok) {
+  const t = document.getElementById('toast');
+  t.textContent = m;
+  t.style.background = ok ? 'var(--acc2)' : 'var(--bad)';
+  t.style.display = 'block';
+  clearTimeout(t.h);
+  t.h = setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+
+async function fetchState() {
+  const params = new URLSearchParams({ role: S.role || 'customer' });
+  if (S.user && S.user.role === 'cust') {
+    params.set('cname', S.user.n);
+    params.set('ccontact', S.user.c);
+  }
+  if (S.user && S.user.role === 'staff' && S.staffCreds) {
+    params.set('sname', S.staffCreds.name);
+    params.set('spass', S.staffCreds.password);
+  }
+  const res = await fetch('/api/state?' + params.toString());
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load data.');
+  S.state = Object.assign({
+    availableMedicines: [],
+    openSlots: [],
+    allSlots: [],
+    myAppointments: [],
+    staff: [],
+    medicines: [],
+    appointments: [],
+    walkIns: [],
+    reports: []
+  }, data);
+}
+
+async function postAction(payload) {
+  if (S.user && S.user.role === 'staff' && S.staffCreds) {
+    payload.sname = S.staffCreds.name;
+    payload.spass = S.staffCreds.password;
+  }
+  const body = new URLSearchParams(payload);
+  const res = await fetch('/api/action', { method: 'POST', body });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Action failed.');
+}
+
+async function runAction(fn, successMsg) {
+  try {
+    await fn();
+    await fetchState();
+    render();
+    if (successMsg) toast(successMsg, 1);
+  } catch (e) {
+    toast(e.message, 0);
+  }
+}
+
+function logoutAll() {
+  S.user = null;
+  S.staffCreds = null;
+  S.panel = null;
+  S.book = null;
+  S.calOpen = false;
+  S.scalOpen = false;
+  render();
+}
+
+const IC = {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  box: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  users: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 010 8M22 21c0-3-2-5-4-6"/>',
+  alert: '<path d="M12 3l10 18H2L12 3zM12 10v4M12 18h.01"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>',
+  out: '<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',
+  pill: '<path d="M10.5 20.5a5 5 0 01-7-7l10-10a5 5 0 017 7zM8.5 8.5l7 7"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  cross: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+};
+const I = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+
+function applyLoginFields() {
+  const r = S.role || 'staff';
+  const lb1 = document.getElementById('lb1');
+  const l1 = document.getElementById('l1');
+  const lb2 = document.getElementById('lb2');
+  const l2 = document.getElementById('l2');
+  const eye = document.getElementById('eye-btn');
+  const cta = document.getElementById('cta');
+  if (!lb1 || !l1 || !lb2 || !l2 || !eye || !cta) return;
+
+  if (r === 'admin') {
+    lb1.textContent = 'Email';
+    l1.placeholder = 'Enter your email';
+    l1.value = '';
+    lb2.textContent = 'Password';
+    l2.placeholder = 'Enter your password';
+    l2.type = 'password';
+    l2.value = '';
+    eye.style.display = '';
+  } else if (r === 'staff') {
+    lb1.textContent = 'Staff name';
+    l1.placeholder = 'Enter your staff name';
+    l1.value = '';
+    lb2.textContent = 'Password';
+    l2.placeholder = 'Enter your password';
+    l2.type = 'password';
+    l2.value = '';
+    eye.style.display = '';
+  } else {
+    lb1.textContent = 'Full name';
+    l1.placeholder = 'Enter your full name';
+    l1.value = '';
+    lb2.textContent = 'Contact number or email';
+    l2.placeholder = 'Enter your contact number or email';
+    l2.type = 'text';
+    l2.value = '';
+    eye.style.display = 'none';
+  }
+  cta.textContent = 'Log in';
+}
+
+function togglePasswordVisibility() {
+  const l2 = document.getElementById('l2');
+  if (!l2) return;
+  l2.type = l2.type === 'password' ? 'text' : 'password';
+}
+
+async function submitLogin() {
+  const r = S.role || 'staff';
+  const a = document.getElementById('l1').value.trim();
+  const b = document.getElementById('l2').value;
+  await runAction(async () => {
+    if (r === 'admin') {
+      await postAction({ action: 'loginAdmin', email: a, password: b });
+      S.user = { role: 'admin', n: a };
+      S.role = 'admin';
+    } else if (r === 'staff') {
+      await postAction({ action: 'loginStaff', name: a, password: b });
+      S.staffCreds = { name: a, password: b };
+      S.user = { role: 'staff', n: a };
+      S.role = 'staff';
+      S.tab = 'ov';
+    } else {
+      if (!a) throw new Error('Invalid customer name.');
+      S.user = { role: 'cust', n: a, c: b.trim() };
+      S.role = 'customer';
+      S.tab = 'meds';
+    }
+  }, 'Signed in');
+}
+
+function cmv(k) {
+  const [y, m] = (S.cm || TODAY.slice(0, 7)).split('-').map(Number);
+  const d = new Date(y, m - 1 + k, 1);
+  S.cm = d.getFullYear() + '-' + p(d.getMonth() + 1);
+  render();
+}
+
+function smv(k) {
+  const [y, m] = (S.scm || (S.od || TODAY).slice(0, 7)).split('-').map(Number);
+  const d = new Date(y, m - 1 + k, 1);
+  S.scm = d.getFullYear() + '-' + p(d.getMonth() + 1);
+  render();
+}
+
+function medStatus(m) {
+  if (m.expiry < TODAY) return ['Expired', 'bad'];
+  if (m.quantity < 51) return ['Low stock', 'low'];
+  if (m.expiry <= mon1()) return ['Expiring soon', 'low'];
+  return ['Available', 'ok'];
+}
+
+function render() {
+  const A = document.getElementById('app');
+  const u = S.user;
+  document.body.classList.toggle('staff', !!u && (u.role === 'staff' || u.role === 'cust'));
+
+  document.getElementById('who').innerHTML = u
+    ? `${u.role === 'admin' ? 'Admin: ' + esc(u.n) : u.role === 'staff' ? 'Staff: ' + esc(u.n) : 'Customer: ' + esc(u.n)} <button type="button" class="ghost" onclick="logoutAll()">Log out</button>`
+    : '';
+
+  if (!u) {
+    S.role = S.role || 'staff';
+    A.innerHTML = `<div class="login">
+      <h2 class="big">Welcome back</h2>
+      <p class="hint">Choose how you’d like to enter the pharmacy system.</p>
+      <div class="seg">
+        ${[['admin','Admin'],['staff','Staff'],['customer','Customer']].map(([k,t]) =>
+          `<button type="button" class="${S.role === k ? 'on' : ''}" onclick="S.role='${k}';fetchState().then(render)">${t}</button>`
+        ).join('')}
+      </div>
+      <label class="fl" for="l1" id="lb1"></label>
+      <input id="l1" class="big-in">
+      <label class="fl" for="l2" id="lb2"></label>
+      <div class="pw">
+        <input id="l2" class="big-in">
+        <button type="button" class="eye-toggle" id="eye-btn" aria-label="Toggle password visibility" onclick="togglePasswordVisibility()">${I('eye')}</button>
+      </div>
+      <button type="button" class="cta" id="cta" onclick="submitLogin()"></button>
+    </div>`;
+    applyLoginFields();
+    return;
+  }
+
+  if (u.role === 'admin') {
+    const rows = (S.state.staff || []).map(name => `
+      <tr>
+        <td><span class="lbl">Name</span>${esc(name)}</td>
+        <td style="margin-left:auto"><button type="button" class="ghost" onclick="runAction(() => postAction({ action: 'removeStaff', name: '${esc(name)}' }), 'Staff removed')">Remove</button></td>
+      </tr>`).join('');
+
+    A.innerHTML = `<h2>Admin dashboard</h2>
+      <h3>Register staff</h3>
+      <div class="row">
+        <input id="sn" placeholder="Staff name">
+        <input id="sp" type="text" placeholder="Password">
+        <button type="button" onclick="runAction(() => postAction({ action: 'registerStaff', name: document.getElementById('sn').value.trim(), password: document.getElementById('sp').value }), 'Staff registered')">Register staff</button>
+      </div>
+      <h3 style="margin-top:40px">Registered staff</h3>
+      <div class="wrap"><table><tr><th>Name</th><th></th></tr>${rows || '<tr><td colspan="2" class="hint">Nothing here yet.</td></tr>'}</table></div>`;
+    return;
+  }
+
+  if (u.role === 'staff') {
+    const meds = S.state.medicines || [];
+    const availMeds = S.state.availableMedicines || [];
+    const queue = S.state.walkIns || [];
+    const appts = S.state.appointments || [];
+    const reports = S.state.reports || [];
+    const waiting = queue.filter(q => q.status === 'Waiting');
+    const lowCount = meds.filter(m => m.quantity < 51).length;
+    const fn = u.n.split(/\s+/)[0];
+    const alerts = meds.filter(m => medStatus(m)[0] !== 'Available').map(m => {
+      const label = medStatus(m)[0];
+      return [
+        m.name + (label === 'Expired' ? ' has expired' : label === 'Low stock' ? ' is running low' : ' expires soon'),
+        m.quantity + ' units remaining · ' + m.dosage + (label === 'Low stock' ? '' : ' · ' + fd(m.expiry))
+      ];
+    });
+
+    const N = [
+      ['ov', 'Report', reports.length, 'grid'],
+      ['inv', 'Inventory', 0, 'box'],
+      ['ap', 'Appointments', appts.length, 'cal'],
+      ['wq', 'Walk-in queue', waiting.length, 'users']
+    ];
+    const titles = { ov: 'Report', inv: 'Inventory', ap: 'Appointments', wq: 'Walk-in queue' };
+    const AC = { Pending: 'amber', Approved: 'blue', 'Ready to Pick-up': 'purple', Completed: 'ok' };
+    const u1 = n => n + ' unit' + (n > 1 ? 's' : '');
+    const PH = (eb, t, sub, btn) => `<div class="hd"><div><span class="eyebrow">${eb}</span><h2 class="big">${t}</h2><p class="hint">${sub}</p></div>${btn}</div>`;
+    const BT = (k, lbl) => `<button type="button" class="btn" onclick="S.panel=S.panel=='${k}'?null:'${k}';render()">${lbl}</button>`;
+    const DT = (hd, rows) => `<div class="tw"><table class="dt"><thead><tr>${hd.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('') || '<tr><td colspan="9" class="hint">Nothing here yet.</td></tr>'}</tbody></table></div>`;
+    const AL = l => l.map(a => `<li><div class="sq y">${I('alert')}</div><div><b>${esc(a[0])}</b><span class="hint" style="font-size:12px">${esc(a[1])}</span></div><div><button type="button" class="ghost" style="border:0" title="Open inventory" onclick="S.tab='inv';render()">${I('arrow')}</button></div></li>`).join('') || '<li class="hint">No alerts.</li>';
+
+    let h = '';
+    let CO = '';
+
+    if (S.tab === 'ov') {
+      const totalUnits = availMeds.reduce((s, m) => s + m.quantity, 0);
+      const todayBookings = appts.filter(a => a.date === TODAY).length;
+      const hr = new Date().getHours();
+      h += PH('', `Good ${hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening'}, ${esc(fn)}.`, 'Here’s what needs your attention at the health unit today.', '') +
+        `<div class="stats">${[
+          ['Available stock', totalUnits, 'pieces in stock', 'inv', 'box', 'g'],
+          ['Stock alerts', lowCount, '', 'ov', 'alert', 'y'],
+          ['Today’s bookings', todayBookings, '', 'ap', 'cal', 'b'],
+          ['Walk-ins waiting', waiting.length, '', 'wq', 'users', 'p']
+        ].map(x => `<button type="button" class="card stat" style="flex-direction:row;gap:12px;align-items:flex-start" onclick="S.tab='${x[3]}';render()"><span class="sq ${x[5]}">${I(x[4])}</span><span style="display:flex;flex-direction:column"><span class="hint">${x[0]}</span><b>${x[1]}</b><span class="hint" style="font-size:11px">${x[2]}</span></span></button>`).join('')}</div>
+        <div class="card" style="margin-top:12px"><ul class="list">${AL(alerts)}</ul></div>`;
+    }
+
+    if (S.tab === 'inv') {
+      const filtered = meds.filter(m => !S.q || (m.name + ' ' + m.brand).toLowerCase().includes(S.q.toLowerCase()));
+      h += PH('', 'Inventory management', '', BT('med', 'Add medicine')) + `<div class="card tcard">`;
+      if (S.panel === 'edit') {
+        const m = meds.find(x => x.id === S.eid) || {};
+        h += `<div class="frm">
+          <input id="en" placeholder="Medicine" value="${esc(m.name || '')}">
+          <input id="eb" placeholder="Brand" value="${esc(m.brand || '')}">
+          <input id="ed" placeholder="Dosage" value="${esc(m.dosage || '')}">
+          <input id="eq" type="number" placeholder="Qty" value="${m.quantity ?? ''}">
+          <input id="ex" type="date" value="${esc(m.expiry || '')}">
+          <button type="button" class="btn" onclick="runAction(() => postAction({ action: 'editMedicine', id: '${esc(S.eid)}', name: document.getElementById('en').value, brand: document.getElementById('eb').value, dosage: document.getElementById('ed').value, quantity: document.getElementById('eq').value, expiry: document.getElementById('ex').value }), 'Medicine updated').then(() => { S.panel = null; render(); })">Update</button>
+          <button type="button" class="btn o" onclick="S.panel=null;render()">Cancel</button>
+        </div>`;
+      } else if (S.panel === 'med') {
+        h += `<div class="frm">
+          <input id="mn" placeholder="Medicine">
+          <input id="mb" placeholder="Brand">
+          <input id="md" placeholder="Dosage">
+          <input id="mq" type="number" placeholder="Qty">
+          <input id="mx" type="date">
+          <button type="button" class="btn" onclick="runAction(() => postAction({ action: 'addMedicine', name: document.getElementById('mn').value, brand: document.getElementById('mb').value, dosage: document.getElementById('md').value, quantity: document.getElementById('mq').value, expiry: document.getElementById('mx').value }), 'Medicine saved').then(() => { S.panel = null; render(); })">Save</button>
+        </div>`;
+      }
+      h += `<div class="tb"><label class="srch">${I('search')}<input placeholder="Find a medicine…" value="${esc(S.q || '')}" onchange="S.q=this.value.trim();render()"></label><span class="hint" style="font-size:12px">${filtered.length} active records</span></div>` +
+        DT(['ID','Medicine','Dosage','Quantity','Expiration','Status',''], filtered.map(m => {
+          const st = medStatus(m);
+          return `<tr>
+            <td class="hint">#${esc(m.id)}</td>
+            <td><b>${esc(m.name)}</b><small>${esc(m.brand)}</small></td>
+            <td>${esc(m.dosage)}</td>
+            <td><b class="${m.quantity < 51 ? 'low' : ''}">${m.quantity}</b></td>
+            <td class="${m.expiry < TODAY ? 'exp' : ''}">${fd(m.expiry)}</td>
+            <td><span class="st ${st[1]}">${st[0]}</span></td>
+            <td><div style="display:flex;gap:8px;justify-content:flex-end">
+              <button type="button" class="btn o" onclick="S.panel='edit';S.eid='${esc(m.id)}';render()">Edit</button>
+              <button type="button" class="btn o del" onclick="runAction(() => postAction({ action: 'deleteMedicine', id: '${esc(m.id)}' }), 'Medicine removed')">Remove</button>
+            </div></td>
+          </tr>`;
+        })) + `</div>`;
+    }
+
+    if (S.tab === 'ap') {
+      const allSlots = S.state.allSlots || [];
+      h += PH('', 'Appointments', '', BT('slot', 'Open time slot')) + `<div class="card tcard">`;
+      if (S.panel === 'slot') {
+        const TS = ['08','09','10','11','12','13','14','15','16','17'].map(hr => hr + ':00');
+        const taken = S.od ? TS.filter(t => allSlots.includes(S.od + 'T' + t)) : [];
+        const sel = TS.includes(S.ot) && !taken.includes(S.ot) ? S.ot : (TS.find(t => !taken.includes(t)) || TS[0]);
+        S.ot = sel;
+        const [cy, cm] = (S.scm || (S.od || TODAY).slice(0, 7)).split('-').map(Number);
+        const f0 = new Date(cy, cm - 1, 1).getDay();
+        const nd = new Date(cy, cm, 0).getDate();
+        const cells = Array(f0).fill('<span></span>');
+        for (let i = 1; i <= nd; i++) {
+          const d = cy + '-' + p(cm) + '-' + p(i);
+          const c = allSlots.filter(x => x.startsWith(d)).length;
+          cells.push(d < TODAY
+            ? `<span class="cd off">${i}<small></small></span>`
+            : `<button type="button" class="cd${c ? ' ok' : ''}${d == S.od ? ' sel' : ''}" onclick="S.od='${d}';S.scalOpen=false;render()">${i}<small>${c ? c + ' slot' + (c > 1 ? 's' : '') : ''}</small></button>`);
+        }
+        CO = S.scalOpen ? `<div class="ovl" onclick="if(event.target==this){S.scalOpen=false;render()}"><div class="card md"><button type="button" class="x" title="Close" onclick="S.scalOpen=false;render()">${I('x')}</button><span class="eyebrow">Select date</span><h2 class="big" style="font-size:26px">${FM[cm - 1]} ${cy}</h2><div class="ch" style="margin:10px 0"><button type="button" class="ghost" onclick="smv(-1)">‹</button><span class="hint">Green days already have open slots</span><button type="button" class="ghost" onclick="smv(1)">›</button></div><div class="cg">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w => `<i>${w}</i>`).join('')}${cells.join('')}</div><button type="button" class="btn o full" onclick="S.scalOpen=false;render()">Close calendar</button></div></div>` : '';
+        h += `<div class="frm">
+          <button type="button" class="dbtn" style="margin-top:0" onclick="S.scm='${(S.od || TODAY).slice(0, 7)}';S.scalOpen=true;render()">${S.od ? fd(S.od) : 'Select date'}${I('cal')}</button>
+          <select id="ot" onchange="S.ot=this.value">${TS.map(t => `<option value="${t}"${t == sel ? ' selected' : ''}${taken.includes(t) ? ' disabled' : ''}>${t12(t)}${taken.includes(t) ? ' — already open' : ''}</option>`).join('')}</select>
+          <button type="button" class="btn" onclick="runAction(() => { if (!S.od) throw new Error('Date and time are required.'); return postAction({ action: 'openSlot', date: S.od, time: document.getElementById('ot').value }); }, 'Slot opened').then(() => { S.panel = null; S.od = ''; render(); })">Open slot</button>
+        </div>`;
+      }
+      h += DT(['Customer','Medicine request','Date & time','Status','Action'], appts.map(a => `<tr>
+        <td><b>${esc(a.customerName)}</b><small>${esc(a.contact)}</small></td>
+        <td><b>${esc(a.medicineName)}</b><small>${esc(a.brand)} · ${esc(a.dosage)} · Qty: ${a.quantity}</small></td>
+        <td>${fd(a.date)}<small>${t12(a.time)}</small></td>
+        <td><span class="st ${AC[a.status] || ''}">${esc(a.status)}</span></td>
+        <td>${a.nextStatus ? `<button type="button" class="btn o" onclick="runAction(() => postAction({ action: 'updateAppointment', number: ${a.number}, status: '${esc(a.nextStatus)}' }), 'Updated to ${esc(a.nextStatus)}')">${esc(a.nextStatus)}</button>` : '<span class="hint">Completed</span>'}</td>
+      </tr>`)) + `</div>`;
+    }
+
+    if (S.tab === 'wq') {
+      const medOpts = availMeds.map(m =>
+        `<option value="${esc(m.name)}|${esc(m.brand)}|${esc(m.dosage)}">${esc(m.name)} ${esc(m.brand)} ${esc(m.dosage)} (${m.quantity}, exp ${m.expiry})</option>`
+      ).join('');
+      h += PH('', 'Walk-in queue', '', BT('walk', 'Register walk-in')) + `<div class="card tcard">`;
+      if (S.panel === 'walk') {
+        h += `<div class="frm">
+          <input id="wn" placeholder="Customer name">
+          <input id="wc" placeholder="Contact">
+          <select id="wm">${medOpts}</select>
+          <input id="wqq" type="number" placeholder="Qty">
+          <select id="wt"><option>Regular</option><option>Senior</option><option>PWD</option><option>Pregnant</option></select>
+          <button type="button" class="btn" onclick="runAction(() => { const parts = document.getElementById('wm').value.split('|'); return postAction({ action: 'registerWalkIn', name: document.getElementById('wn').value, contact: document.getElementById('wc').value, medicine: parts[0] || '', brand: parts[1] || '', dosage: parts[2] || '', quantity: document.getElementById('wqq').value, type: document.getElementById('wt').value }); }, 'Walk-in registered').then(() => { S.panel = null; render(); })">Register</button>
+        </div>`;
+      }
+      h += DT(['Queue','Customer','Category','Medicine request','Status','Change status'], queue.map(q => {
+        const done = q.status === 'Completed';
+        return `<tr>
+          <td><b>#${q.queueNumber}</b></td>
+          <td><b>${esc(q.name)}</b><small>${esc(q.contact)}</small></td>
+          <td><span class="st ${q.type === 'Regular' ? '' : 'amber'}">${esc(q.type)}</span></td>
+          <td>${esc(q.medicine + ' · ' + q.dosage)}<small>${u1(q.quantity)}</small></td>
+          <td><span class="st ${q.status === 'Completed' ? 'ok' : 'low'}">${esc(q.status)}</span></td>
+          <td><select ${done ? 'disabled' : ''} style="padding:5px 8px;font-size:13px" onchange="runAction(() => postAction({ action: 'updateWalkIn', queueNumber: ${q.queueNumber}, status: this.value }), 'Walk-in updated')">${['Waiting','Completed'].map(x => `<option value="${x}"${x === q.status ? ' selected' : ''}>${x}</option>`).join('')}</select></td>
+        </tr>`;
+      })) + `</div>`;
+    }
+
+    A.innerHTML = `<div class="shell">
+      <aside class="side">
+        <div class="brand"><span class="logo">${I('cross')}</span><div>RHU Pharmacy<small>STOCK & QUEUE SYSTEM</small></div></div>
+        <div class="fac"><span class="lbl">Facility</span><b style="font-size:13px">Bulan Rural Health Unit</b><span class="hint" style="font-size:12px"><span class="dot"></span>System online</span></div>
+        <span class="lbl" style="margin:4px 0 2px 4px">Workspace</span>
+        ${N.map(n => `<button type="button" class="nav ${S.tab == n[0] ? 'on' : ''}" onclick="S.tab='${n[0]}';S.panel=null;render()">${I(n[3])}${n[1]}${n[2] ? `<span class="badge">${n[2]}</span>` : ''}</button>`).join('')}
+        <div class="me"><span class="av">${esc(u.n.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</span><div style="flex:1"><b style="font-size:13px">${esc(u.n)}</b><span class="hint" style="display:block;font-size:12px">Pharmacy staff</span></div><button type="button" class="iconbtn" title="Log out" onclick="logoutAll()">${I('out')}</button></div>
+      </aside>
+      <div>
+        <div class="top"><div><span class="lbl">Pharmacy operations</span><h2 style="text-align:left;margin:0">${titles[S.tab]}</h2></div><div class="tright"><div class="hint" style="border-left:1px solid #cfe6d8;padding-left:12px;font-size:11px">Today<br><b style="color:var(--ink);font-size:13px">${fd(TODAY)}</b></div></div></div>
+        <div class="content">${h}</div>
+      </div>
+    </div>${CO}`;
+    return;
+  }
+
+  const fn = u.n.split(/\s+/)[0];
+  const openSlots = S.state.openSlots || [];
+  const availMeds = S.state.availableMedicines || [];
+  const myAppts = S.state.myAppointments || [];
+  const AC2 = { Pending: 'amber', Approved: 'blue', 'Ready to Pick-up': 'purple', Completed: 'ok' };
+  const T = (k, l, ic) => `<button type="button" class="nav ${S.tab == k ? 'on' : ''}" onclick="S.tab='${k}';render()">${I(ic)}${l}</button>`;
+
+  let h = `<div class="shell">
+    <aside class="side">
+      <div class="brand"><span class="logo">${I('cross')}</span><div>RHU Pharmacy<small>CLIENT ACCESS</small></div></div>
+      <span class="lbl" style="margin:4px 0 2px 4px">Workspace</span>
+      ${T('meds','Medicines','pill')}${T('mine','My appointments','cal')}
+      <div class="me"><span class="av">${esc(u.n.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</span><div style="flex:1"><b style="font-size:13px">${esc(u.n)}</b><span class="hint" style="display:block;font-size:12px">Verified client</span></div><button type="button" class="iconbtn" title="Log out" onclick="logoutAll()">${I('out')}</button></div>
+    </aside>
+    <div>
+      <div class="top"><div><span class="lbl">Pharmacy client</span><h2 style="text-align:left;margin:0">${S.tab == 'meds' ? 'Medicines' : 'My appointments'}</h2></div><div class="tright"><div class="hint" style="border-left:1px solid #cfe6d8;padding-left:12px;font-size:11px">Today<br><b style="color:var(--ink);font-size:13px">${fd(TODAY)}</b></div></div></div>
+      <div class="content">`;
+
+  if (S.tab === 'meds') {
+    const grouped = {};
+    openSlots.forEach(x => {
+      const [d, t] = x.split('T');
+      (grouped[d] = grouped[d] || []).push(t.slice(0, 5));
+    });
+    h += `<h2 class="big">Hello, ${esc(fn)}.</h2><p class="hint">Browse available medicines and reserve a convenient collection time at your Rural Health Unit.</p>
+      <div class="card slots"><div class="hd"><div><span class="eyebrow">Open time slots</span><h3>Available pick-up times</h3></div><span class="st ok">${openSlots.length} open</span></div>${Object.keys(grouped).map(d => `<div class="sr"><b>${ld(d)}</b><div class="chips">${grouped[d].map(t => `<span class="chip">${t12(t)}</span>`).join('')}</div></div>`).join('') || '<p class="hint">No open slots right now.</p>'}</div>
+      <div class="hd" style="margin-top:30px"><div><h2 class="big" style="font-size:28px">Available medicines</h2></div></div>
+      <div class="card tcard"><div class="tw"><table class="dt"><thead><tr><th>Medicine</th><th>Dosage</th><th>Quantity</th><th>Expiration</th><th>Status</th><th></th></tr></thead><tbody>${availMeds.map(m => `<tr>
+        <td><b>${esc(m.name)}</b><small>${esc(m.brand)}</small></td>
+        <td>${esc(m.dosage)}</td>
+        <td><b>${m.quantity}</b></td>
+        <td>${fd(m.expiry)}</td>
+        <td><span class="st ok">Available</span></td>
+        <td style="text-align:right"><button type="button" class="btn o" onclick="S.book='${esc(m.id)}';S.bd='';S.bq=1;S.calOpen=false;render()">Book a pick-up</button></td>
+      </tr>`).join('') || '<tr><td colspan="6" class="hint">No medicines available.</td></tr>'}</tbody></table></div></div>`;
+  } else {
+    h += `<div class="card tcard"><div class="tw"><table class="dt"><thead><tr><th>Medicine request</th><th>Pick-up</th><th>Status</th></tr></thead><tbody>${myAppts.map(a => `<tr>
+      <td><b>${esc(a.medicineName)}</b><small>${esc(a.brand + ' · ' + a.dosage)} · ${a.quantity} unit${a.quantity > 1 ? 's' : ''}</small></td>
+      <td>${fd(a.date)}<small>${t12(a.time)}</small></td>
+      <td><span class="st ${AC2[a.status] || ''}">${esc(a.status)}</span></td>
+    </tr>`).join('') || '<tr><td colspan="3" class="hint">No appointments yet. Book a pick-up from the Medicines tab.</td></tr>'}</tbody></table></div></div>`;
+  }
+
+  h += '</div></div></div>';
+
+  const bm = S.book && availMeds.find(m => m.id === S.book);
+  if (bm) {
+    const ds = [...new Set(openSlots.map(x => x.slice(0, 10)))];
+    const sd = ds.includes(S.bd) ? S.bd : ds[0];
+    const ts = openSlots.filter(x => x.startsWith(sd + 'T')).map(x => x.slice(11, 16));
+    const [cy, cm] = (S.cm || (sd || TODAY).slice(0, 7)).split('-').map(Number);
+    const f0 = new Date(cy, cm - 1, 1).getDay();
+    const nd = new Date(cy, cm, 0).getDate();
+    const cells = Array(f0).fill('<span></span>');
+    for (let i = 1; i <= nd; i++) {
+      const d = cy + '-' + p(cm) + '-' + p(i);
+      const c = openSlots.filter(x => x.startsWith(d + 'T')).length;
+      cells.push(c
+        ? `<button type="button" class="cd ok${d == sd ? ' sel' : ''}" onclick="S.bd='${d}';S.calOpen=false;render()">${i}<small>${c} open</small></button>`
+        : `<span class="cd off">${i}<small></small></span>`);
+    }
+    const cp = `<div class="calpop"><div class="ch"><button type="button" class="ghost" onclick="cmv(-1)">‹</button><b>${FM[cm - 1]} ${cy}</b><button type="button" class="ghost" onclick="cmv(1)">›</button></div><div class="cg">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w => `<i>${w}</i>`).join('')}${cells.join('')}</div><button type="button" class="btn o full" onclick="S.calOpen=false;render()">Close calendar</button></div>`;
+
+    h += `<div class="ovl" onclick="if(event.target==this){S.book=null;render()}"><div class="card md">
+      <button type="button" class="x" title="Close" onclick="S.book=null;render()">${I('x')}</button>
+      <span class="eyebrow">New appointment</span>
+      <h2 class="big" style="font-size:30px">Book your pick-up</h2>
+      <div class="medbox"><span class="sq g">${I('pill')}</span><span><b>${esc(bm.name)}</b><span class="hint">${esc(bm.brand)} · ${esc(bm.dosage)}</span></span></div>
+      <div class="g2">
+        <label>Quantity<input id="bq" type="number" min="1" value="${S.bq || 1}" oninput="S.bq=this.value"></label>
+        <label>Pick-up date<button type="button" class="dbtn" onclick="S.cm='${(sd || TODAY).slice(0, 7)}';S.calOpen=true;render()">${sd ? fd(sd) : 'No open dates'}${I('cal')}</button></label>
+      </div>
+      <label>Available time<select id="bt">${ts.map(t => `<option value="${t}">${t12(t)}</option>`).join('') || '<option value="">No open slots</option>'}</select></label>
+      <button type="button" class="btn full" onclick="runAction(() => { const dt = document.getElementById('bt').value; if (!'${sd || ''}' || !dt) throw new Error('No open slot selected.'); return postAction({ action: 'bookAppointment', name: '${esc(u.n)}', contact: '${esc(u.c)}', medicine: '${esc(bm.name)}', brand: '${esc(bm.brand)}', dosage: '${esc(bm.dosage)}', quantity: document.getElementById('bq').value, date: '${sd || ''}', time: dt }); }, 'Appointment booked').then(() => { S.book = null; S.tab = 'mine'; fetchState().then(render); })">Confirm appointment</button>
+      ${S.calOpen ? cp : ''}
+    </div></div>`;
+  }
+
+  A.innerHTML = h;
+}
+
+fetchState().then(render).catch(render);
+</script></body></html>

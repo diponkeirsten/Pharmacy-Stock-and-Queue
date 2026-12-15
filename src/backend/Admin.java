@@ -3,36 +3,21 @@ package backend;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Admin {
-    private String email;
-    private String password;
+public class Admin extends Staff {
     private List<Staff> staffList = new ArrayList<>();
 
     public Admin(String email, String password) {
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Invalid email.");
-        }
-
-        String text = email.trim();
-        int at = text.indexOf("@");
-        int dot = text.lastIndexOf(".");
-        if (text.contains(" ") || at < 1 || at != text.lastIndexOf("@")
-                || dot < at + 2 || dot == text.length() - 1) {
-            throw new IllegalArgumentException("Invalid email format.");
-        }
-        if (password == null || password.isBlank()) {
-            throw new IllegalArgumentException("Invalid password.");
-        }
-
-        this.email = text;
-        this.password = password;
+        super(email, password);
+        checkEmail(getName());
     }
 
-    public boolean login(String email, String password) {
-        if (email == null || password == null) {
-            throw new IllegalArgumentException("Email and password are required.");
+    private void checkEmail(String email) {
+        int at = email.indexOf("@");
+        int dot = email.lastIndexOf(".");
+        if (email.contains(" ") || at < 1 || at != email.lastIndexOf("@")
+                || dot < at + 2 || dot == email.length() - 1) {
+            throw new IllegalArgumentException("Invalid email format.");
         }
-        return this.email.equalsIgnoreCase(email.trim()) && this.password.equals(password);
     }
 
     public void registerStaff(String staffName, String password) {
@@ -68,10 +53,21 @@ public class Admin {
     }
 
     public String getEmail() {
-        return email;
+        return getName();
     }
 
-    public String getPassword() {
-        return password;
+    @Override
+    public boolean canManageStaff() {
+        return true;
+    }
+
+    @Override
+    public boolean canManageOperations() {
+        return true;
+    }
+
+    @Override
+    public String getRole() {
+        return "Admin";
     }
 }

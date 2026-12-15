@@ -30,8 +30,8 @@ public class PharmacyApp {
         }
         List<String> lines = new ArrayList<>();
         for (Medicine m : inventory.getMedicineList()) {
-            lines.add(m.getMedicineName() + "|" + m.getBrand() + "|" + m.getDosage() 
-            + "|" + m.getQuantity() + "|" + m.getExpirationDate());
+            lines.add(m.getMedicineName() + "," + m.getBrand() + "," + m.getDosage()
+                    + "," + m.getQuantity() + "," + m.getExpirationDate());
         }
         medicineFile.createFile();
         medicineFile.saveData(lines);
@@ -41,18 +41,36 @@ public class PharmacyApp {
         if (medicineFile == null || !medicineFile.checkFileExists()) {
             return;
         }
+        int lineNumber = 0;
         for (String line : medicineFile.loadData()) {
-            String[] part = line.split("\\|");
-            if (part.length != 5) {
-                throw new IllegalStateException("Damaged line in " + medicineFile.getFileName());
+            lineNumber++;
+            if (line == null || line.trim().isEmpty()) {
+                continue;
             }
-            LocalDate expiry = LocalDate.parse(part[4]);
+            String[] part = line.split(",");
+            if (part.length != 5) {
+                throw new IllegalStateException(
+                        "Damaged CSV line " + lineNumber + " in " + medicineFile.getFileName() + ": expected 5 columns.");
+            }
+            String name = part[0].trim();
+            String brand = part[1].trim();
+            String dosage = part[2].trim();
+            int qty;
+            LocalDate expiry;
+            try {
+                qty = Integer.parseInt(part[3].trim());
+                expiry = LocalDate.parse(part[4].trim());
+            } catch (Exception e) {
+                throw new IllegalStateException(
+                        "Damaged CSV data on line " + lineNumber + " in " + medicineFile.getFileName() + ".");
+            }
             if (expiry.isBefore(LocalDate.now())) {
                 continue;
             }
-            inventory.addMedicine(part[0], part[1], part[2], Integer.parseInt(part[3]), expiry);
+            inventory.addMedicine(name, brand, dosage, qty, expiry);
         }
     }
+
 
 // Login and logout for Admin and Staff
     public void loginAdmin(String email, String password) {

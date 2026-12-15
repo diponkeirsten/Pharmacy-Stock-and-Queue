@@ -1,4 +1,3 @@
-Staff.java
 package backend;
 
 import java.time.LocalDate;

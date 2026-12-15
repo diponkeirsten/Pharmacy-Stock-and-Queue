@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Staff extends User {
-    private String password;
+    private final String password;
 
     public Staff(String staffName, String password) {
         super(staffName);
@@ -23,14 +23,19 @@ public class Staff extends User {
     }
 
     public List<String> viewReports(Inventory inventory) {
+        return viewReports(inventory, Report.defaultRules());
+    }
+
+    public List<String> viewReports(Inventory inventory, List<ReportRule> rules) {
         if (inventory == null) {
             throw new IllegalArgumentException("Inventory is required.");
         }
-
+        if (rules == null) {
+            throw new IllegalArgumentException("Report rules are required.");
+        }
         List<Medicine> medicines = inventory.getMedicineList();
         List<String> alerts = new ArrayList<>();
-
-        for (ReportRule rule : Report.defaultRules()) {
+        for (ReportRule rule : rules) {
             for (Report report : Report.generate(medicines, rule)) {
                 alerts.add(rule.getName() + ": " + report.getMedicineName()
                         + " (qty " + report.getQuantity() + ", exp " + report.getExpirationDate() + ")");
@@ -80,5 +85,9 @@ public class Staff extends User {
 
     public String getStaffName() {
         return getName();
+    }
+
+    public String getPassword() {
+        return password;
     }
 }

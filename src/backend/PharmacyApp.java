@@ -190,38 +190,6 @@ public class PharmacyApp {
                 + " (" + next.getCustomerType() + ")";
     }
 
-    public List<String> viewMedicineLines() {
-        requireStaff();
-        List<String> lines = new ArrayList<>();
-        for (Medicine medicine : inventory.getMedicineList()) {
-            lines.add(medicineLine(medicine));
-        }
-        return lines;
-    }
-
-    public List<String> viewAppointmentLines() {
-        Staff staff = requireStaff();
-        List<String> lines = new ArrayList<>();
-        for (Appointment appointment : staff.viewAppointments(scheduler)) {
-            lines.add(appointment.viewAppointment());
-        }
-        return lines;
-    }
-
-    public List<String> viewQueueLines() {
-        Staff staff = requireStaff();
-        List<String> lines = new ArrayList<>();
-        for (WalkInQueue entry : staff.manageWalkInQueue(walkInQueue)) {
-            lines.add(queueLine(entry));
-        }
-        for (WalkInQueue entry : walkInQueue) {
-            if (!"Waiting".equalsIgnoreCase(entry.getQueueStatus())) {
-                lines.add(queueLine(entry));
-            }
-        }
-        return lines;
-    }
-
     public List<String> viewReportLines() {
         Staff staff = requireStaff();
         return staff.viewReports(inventory);
@@ -230,12 +198,5 @@ public class PharmacyApp {
     private String medicineLine(Medicine medicine) {
         return medicine.getMedicineID() + " | " + medicine.getMedicineName() + " " + medicine.getBrand() + " "
                 + medicine.getDosage() + " | qty " + medicine.getQuantity() + " | exp " + medicine.getExpirationDate();
-    }
-
-    private String queueLine(WalkInQueue entry) {
-        return "#" + entry.getQueueNumber() + " " + entry.getCustomerName()
-                + " (" + entry.getCustomerType() + ") | "
-                + entry.getMedicineName() + " " + entry.getBrand() + " " + entry.getDosage()
-                + " x" + entry.getQuantity() + " | " + entry.getQueueStatus();
     }
 }

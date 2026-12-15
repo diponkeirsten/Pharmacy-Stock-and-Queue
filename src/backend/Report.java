@@ -42,52 +42,38 @@ public class Report {
         this.expirationDate = expirationDate;
     }
 
-    public static List<Report> displayLowStockMedicines(List<Medicine> medicines) {
+    public static List<ReportRule> defaultRules() {
+        List<ReportRule> rules = new ArrayList<>();
+        rules.add(new LowStockRule());
+        rules.add(new NearExpiryRule());
+        rules.add(new ExpiredRule());
+        return rules;
+}
+
+    public static List<Report> generate(List<Medicine> medicines, ReportRule rule) {
         checkList(medicines);
+        if (rule == null) {
+            throw new IllegalArgumentException("Report rule is required.");
+        }
         List<Report> reports = new ArrayList<>();
         for (Medicine medicine : medicines) {
-            if (medicine.getQuantity() < 51) {
+            if (rule.matches(medicine)) {
                 reports.add(from(medicine));
             }
         }
         return reports;
     }
 
-
-    public static List<Report> displayNearExpirationMedicines(List<Medicine> medicines) {
-        checkList(medicines);
-        LocalDate today = LocalDate.now();
-        List<Report> reports = new ArrayList<>();
-        for (Medicine medicine : medicines) {
-            LocalDate date = medicine.getExpirationDate();
-            if (!date.isBefore(today) && !date.isAfter(today.plusMonths(1))) {
-                reports.add(from(medicine));
+        private static void checkList(List<Medicine> medicines) {
+            if (medicines == null) {
+                throw new IllegalArgumentException("Medicine list is required.");
             }
         }
-        return reports;
-    }
 
-    public static List<Report> displayExpiredMedicines(List<Medicine> medicines) {
-        checkList(medicines);
-        List<Report> reports = new ArrayList<>();
-        for (Medicine medicine : medicines) {
-            if (medicine.getExpirationDate().isBefore(LocalDate.now())) {
-                reports.add(from(medicine));
-            }
+        private static Report from(Medicine m) {
+            return new Report(m.getMedicineID(), m.getMedicineName(), m.getBrand(),
+                    m.getDosage(), m.getQuantity(), m.getExpirationDate());
         }
-        return reports;
-    }
-
-    private static void checkList(List<Medicine> medicines) {
-        if (medicines == null) {
-            throw new IllegalArgumentException("Medicine list is required.");
-        }
-    }
-
-    private static Report from(Medicine m) {
-        return new Report(m.getMedicineID(), m.getMedicineName(), m.getBrand(),
-                m.getDosage(), m.getQuantity(), m.getExpirationDate());
-    }
 
     public String getMedicineID() {
         return medicineID;

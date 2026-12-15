@@ -4,19 +4,14 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Staff {
-    private String staffName;
-    private String password;
+public class Staff extends User {
+    private final String password;
 
     public Staff(String staffName, String password) {
-        if (staffName == null || staffName.isBlank()) {
-            throw new IllegalArgumentException("Invalid staff name.");
-        }
+        super(staffName);
         if (password == null || password.isBlank()) {
             throw new IllegalArgumentException("Invalid password.");
         }
-
-        this.staffName = staffName.trim();
         this.password = password;
     }
 
@@ -24,23 +19,27 @@ public class Staff {
         if (staffName == null || password == null) {
             throw new IllegalArgumentException("Staff name and password are required.");
         }
-        return this.staffName.equalsIgnoreCase(staffName.trim()) && this.password.equals(password);
+        return getName().equalsIgnoreCase(staffName.trim()) && this.password.equals(password);
     }
 
     public List<String> viewReports(Inventory inventory) {
+        return viewReports(inventory, Report.defaultRules());
+    }
+
+    public List<String> viewReports(Inventory inventory, List<ReportRule> rules) {
         if (inventory == null) {
             throw new IllegalArgumentException("Inventory is required.");
         }
+        if (rules == null) {
+            throw new IllegalArgumentException("Report rules are required.");
+        }
         List<Medicine> medicines = inventory.getMedicineList();
         List<String> alerts = new ArrayList<>();
-        for (Report report : Report.displayLowStockMedicines(medicines)) {
-            alerts.add("Low stock: " + report.getMedicineName() + " (" + report.getQuantity() + ")");
-        }
-        for (Report report : Report.displayNearExpirationMedicines(medicines)) {
-            alerts.add("Near expiration: " + report.getMedicineName() + " " + report.getExpirationDate());
-        }
-        for (Report report : Report.displayExpiredMedicines(medicines)) {
-            alerts.add("Expired: " + report.getMedicineName() + " " + report.getExpirationDate());
+        for (ReportRule rule : rules) {
+            for (Report report : Report.generate(medicines, rule)) {
+                alerts.add(rule.getName() + ": " + report.getMedicineName()
+                        + " (qty " + report.getQuantity() + ", exp " + report.getExpirationDate() + ")");
+            }
         }
         return alerts;
     }
@@ -67,13 +66,25 @@ public class Staff {
         appointment.updateStatus(newStatus, inventory);
     }
 
-    
     public List<WalkInQueue> manageWalkInQueue(List<WalkInQueue> queue) {
         return WalkInQueue.arrangeQueue(queue);
     }
 
+    public boolean canManageStaff() {
+        return false;
+    }
+
+    public boolean canManageOperations() {
+        return true;
+    }
+
+    @Override
+    public String getRole() {
+        return "Staff";
+    }
+
     public String getStaffName() {
-        return staffName;
+        return getName();
     }
 
     public String getPassword() {

@@ -5,25 +5,20 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Customer {
-    private String customerName;
-    private String contact;
+public class Customer extends User {
+    private final String contact;
 
-    public Customer (String customerName, String contact) {
-
-        if (customerName == null || customerName.isBlank()) {
-            throw new IllegalArgumentException("Invalid customer name.");
-        }
+    public Customer(String customerName, String contact) {
+        super(customerName);
         checkContact(contact);
-        
-        this.customerName = customerName.trim();
         this.contact = contact.trim();
     }
 
-    static void checkContact(String contact) {
+    public static void checkContact(String contact) {
         if (contact == null || contact.isBlank()) {
             throw new IllegalArgumentException("Invalid contact information.");
         }
+        
         String text = contact.trim();
         if (!isPhoneNumber(text) && !isEmail(text)) {
             throw new IllegalArgumentException("Invalid contact information. Enter an email or phone number.");
@@ -45,7 +40,7 @@ public class Customer {
     private static boolean isEmail(String text) {
         int at = text.indexOf("@");
         int dot = text.lastIndexOf(".");
-        return !text.contains(" ") && !text.contains(",")
+        return !text.contains(" ") && !text.contains(",") 
                 && at > 0 && at == text.lastIndexOf("@")
                 && dot >= at + 2 && dot < text.length() - 1;
     }
@@ -57,14 +52,13 @@ public class Customer {
         return inventory.getAvailableMedicines();
     }
 
-    public Appointment createAppointment(String medicineName, String brand, String dosage,
-            int quantity, LocalDate pickupDate, LocalTime pickupTime,
-            AppointmentScheduler scheduler, Inventory inventory) {
+    public Appointment createAppointment(String medicineName, String brand, String dosage, int quantity, LocalDate pickupDate, 
+            LocalTime pickupTime, AppointmentScheduler scheduler, Inventory inventory) {
         if (scheduler == null) {
             throw new IllegalArgumentException("Scheduler is required.");
         }
-        Appointment appointment = Appointment.createAppointment(customerName, contact,
-                medicineName, brand, dosage, quantity, pickupDate, pickupTime);
+        Appointment appointment = Appointment.createAppointment(getName(), getContact(), medicineName, 
+            brand, dosage, quantity, pickupDate, pickupTime);
         scheduler.confirmAppointment(appointment, inventory);
         return appointment;
     }
@@ -75,7 +69,7 @@ public class Customer {
         }
         List<Appointment> mine = new ArrayList<>();
         for (Appointment appointment : scheduler.getAppointmentList()) {
-            if (appointment.getCustomerName().equalsIgnoreCase(customerName)
+            if (appointment.getCustomerName().equalsIgnoreCase(getName())
                     && appointment.getContact().equalsIgnoreCase(contact)) {
                 mine.add(appointment);
             }
@@ -83,8 +77,21 @@ public class Customer {
         return mine;
     }
 
+    public int getPriority() {
+        return 2;
+    }
+
+    public String getCustomerType() {
+        return "Regular";
+    }
+
+    @Override
+    public String getRole() {
+        return "Customer";
+    }
+
     public String getCustomerName() {
-        return customerName;
+        return getName();
     }
 
     public String getContact() {

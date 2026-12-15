@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Inventory {
-    private List<Medicine> medicineList;
+    private final List<Medicine> medicineList;
     private int nextMedicineID;
 
     public Inventory() {
@@ -13,31 +13,41 @@ public class Inventory {
         this.nextMedicineID = 1;
     }
 
-    public void addMedicine(String medicineName, String brand, String dosage, int quantity,
-            LocalDate expirationDate) {
-        String medicineID = String.format("%04d", nextMedicineID);
-        Medicine medicine = new Medicine(medicineID, medicineName, brand, dosage, quantity, expirationDate);
-        requireNotExpired(expirationDate);
-
-        Medicine existing = findMatch(medicine);
-        if (existing != null) {
-            increase(existing, quantity);
-            return;
+    public void addMedicine(String medicineName, String brand, String dosage,
+            int quantity, LocalDate expirationDate) {
+        if (medicineName == null || medicineName.isBlank()
+                || brand == null || brand.isBlank()
+                || dosage == null || dosage.isBlank()) {
+            throw new IllegalArgumentException("Medicine name, brand, and dosage are required.");
+        }
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Invalid quantity.");
+        }
+        if (expirationDate == null || expirationDate.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Cannot add expired medicine.");
+        }
+        if (medicineName.contains(",") || brand.contains(",") || dosage.contains(",")) {
+            throw new IllegalArgumentException("Commas are not allowed in medicine details.");
         }
 
-        medicineList.add(medicine);
-        nextMedicineID++;
+        for (Medicine m : medicineList) {
+            if (isSameMedicine(m, medicineName, brand, dosage) && m.getExpirationDate().equals(expirationDate)) {
+                increase(m, quantity);
+                return;
+            }
+        }
+
+        String id = "MED-" + nextMedicineID++;
+        medicineList.add(new Medicine(id, medicineName, brand, dosage, quantity, expirationDate));
     }
 
-    public void addQuantity(String medicineName, String brand, String dosage,
-            int additionalQuantity, LocalDate expirationDate) {
+    public void addQuantity(String medicineName, String brand, String dosage, int additionalQuantity,
+            LocalDate expirationDate) {
         if (additionalQuantity <= 0) {
             throw new IllegalArgumentException("Invalid quantity.");
         }
-
         Medicine wanted = new Medicine("check", medicineName, brand, dosage, additionalQuantity, expirationDate);
         requireNotExpired(expirationDate);
-
         Medicine medicine = findMatch(wanted);
         if (medicine == null) {
             throw new IllegalArgumentException("Medicine not found in inventory.");
@@ -45,17 +55,21 @@ public class Inventory {
         increase(medicine, additionalQuantity);
     }
 
-    public void editMedicine(String medicineID, String medicineName, String brand, String dosage,
-            int quantity, LocalDate expirationDate) {
+    public void editMedicine(String medicineID, String medicineName, String brand,
+            String dosage, int quantity, LocalDate expirationDate) {
+        if ((medicineName != null && medicineName.contains(","))
+                || (brand != null && brand.contains(","))
+                || (dosage != null && dosage.contains(","))) {
+            throw new IllegalArgumentException("Commas are not allowed in medicine details.");
+        }
         Medicine old = findByID(medicineID);
         Medicine edited = new Medicine(old.getMedicineID(), medicineName, brand, dosage, quantity, expirationDate);
-
         if (!expirationDate.equals(old.getExpirationDate())) {
             requireNotExpired(expirationDate);
         }
         Medicine match = findMatch(edited);
         if (match != null && match != old) {
-            throw new IllegalArgumentException("Another record already has those details.");
+            throw new IllegalArgumentException("The record already exist");
         }
         medicineList.set(medicineList.indexOf(old), edited);
     }
@@ -132,7 +146,6 @@ public class Inventory {
         }
         throw new IllegalArgumentException("Medicine not found in inventory.");
     }
-
 
     private Medicine findMatch(Medicine wanted) {
         for (Medicine medicine : medicineList) {

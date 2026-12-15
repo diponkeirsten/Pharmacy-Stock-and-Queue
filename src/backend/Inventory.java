@@ -25,6 +25,21 @@ public class Inventory {
         if (expirationDate == null || expirationDate.isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("Cannot add expired medicine.");
         }
+
+        if (medicineName.contains(",") || brand.contains(",") || dosage.contains(",")) {
+            throw new IllegalArgumentException("Commas are not allowed in medicine details.");
+        }
+
+        for (Medicine m : medicineList) {
+            if (isSameMedicine(m, medicineName, brand, dosage) && m.getExpirationDate().equals(expirationDate)) {
+                increase(m, quantity);
+                return;
+            }
+        }
+
+        String id = "MED-" + nextMedicineID;
+        nextMedicineID++;
+        medicineList.add(new Medicine(id, medicineName, brand, dosage, quantity, expirationDate));
     }
 
     public void addQuantity(String medicineName, String brand, String dosage,
@@ -53,7 +68,7 @@ public class Inventory {
         }
         Medicine match = findMatch(edited);
         if (match != null && match != old) {
-            throw new IllegalArgumentException("Another record already has those details.");
+            throw new IllegalArgumentException("The record already exist");
         }
         medicineList.set(medicineList.indexOf(old), edited);
     }

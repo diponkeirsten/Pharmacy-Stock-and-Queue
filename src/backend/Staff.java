@@ -1,3 +1,4 @@
+Staff.java
 package backend;
 
 import java.time.LocalDate;
@@ -70,6 +71,14 @@ public class Staff extends User {
         return WalkInQueue.arrangeQueue(queue);
     }
 
+    public boolean canManageStaff() {
+        return false;
+    }
+
+    public boolean canManageOperations() {
+        return true;
+    }
+    
     @Override
     public String getRole() {
         return "Staff";

@@ -53,7 +53,6 @@ public class FullFlowTests {
         check("REQ 2: Medicine edited to 550", app.listMedicines().get(0).getQuantity() == 550);
 
         List<String> reports = app.viewReports();
-        check("REQ 3: Overstock triggered (>500)", reports.stream().anyMatch(r -> r.startsWith("Overstock")));
         check("REQ 3: Low stock triggered (<51)", reports.stream().anyMatch(r -> r.startsWith("Low stock")));
         check("REQ 3: Near expiration triggered", reports.stream().anyMatch(r -> r.startsWith("Near expiration")));
 

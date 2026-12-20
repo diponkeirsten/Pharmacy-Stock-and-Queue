@@ -41,6 +41,12 @@ public class Inventory {
         medicineList.add(new Medicine(id, medicineName, brand, dosage, quantity, expirationDate));
     }
 
+    void addSavedMedicine(String medicineName, String brand, String dosage,
+            int quantity, LocalDate expirationDate) {
+        String id = "MED-" + nextMedicineID++;
+        medicineList.add(new Medicine(id, medicineName, brand, dosage, quantity, expirationDate));
+    }
+
     public void addQuantity(String medicineName, String brand, String dosage, int additionalQuantity,
             LocalDate expirationDate) {
         if (additionalQuantity <= 0) {

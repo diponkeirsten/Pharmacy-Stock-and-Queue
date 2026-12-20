@@ -194,11 +194,11 @@ public class CoreClassTests {
         list.add(new Medicine("1", "Low", "B", "5mg", 50, nextYear));
         list.add(new Medicine("2", "Near", "B", "5mg", 51, nextWeek));
         list.add(new Medicine("3", "Old", "B", "5mg", 51, yesterday));
-        check("Low stock below 51", Report.displayLowStockMedicines(list).size() == 1);
-        check("Near expiration", Report.displayNearExpirationMedicines(list).size() == 1);
-        check("Expired", Report.displayExpiredMedicines(list).size() == 1);
+        check("Low stock below 51", Report.generate(list, new LowStockRule()).size() == 1);
+        check("Near expiration", Report.generate(list, new NearExpiryRule()).size() == 1);
+        check("Expired", Report.generate(list, new ExpiredRule()).size() == 1);
         try {
-            Report.displayExpiredMedicines(null);
+            Report.generate(null, new ExpiredRule());
             check("Null report list", false);
         } catch (IllegalArgumentException e) {
             check("Null report list (" + e.getMessage() + ")", true);
@@ -297,8 +297,8 @@ public class CoreClassTests {
     static void testWalkInQueue() {
         Inventory inventory = sampleInventory(10);
         List<WalkInQueue> queue = new ArrayList<>();
-        WalkInQueue regular = WalkInQueue.registerWalkIn(queue, "Jihyo", phone, "Med", "Brand", "5mg", 2, "Regular");
-        WalkInQueue senior = WalkInQueue.registerWalkIn(queue, "Dahyun", phone, "Med", "Brand", "5mg", 2, "Senior");
+        WalkInQueue regular = WalkInQueue.registerWalkIn(queue, CustomerFactory.create("Regular", "Jihyo", phone), "Med", "Brand", "5mg", 2);
+        WalkInQueue senior = WalkInQueue.registerWalkIn(queue, CustomerFactory.create("Senior", "Dahyun", phone), "Med", "Brand", "5mg", 2);
         check("Queue numbers", regular.getQueueNumber() == 1 && senior.getQueueNumber() == 2);
         check("Priority first", WalkInQueue.arrangeQueue(queue).get(0) == senior);
         senior.updateQueueStatus("Completed", inventory);
@@ -311,7 +311,7 @@ public class CoreClassTests {
             check("Complete walk-in twice (" + e.getMessage() + ")", true);
         }
         try {
-            WalkInQueue.registerWalkIn(queue, "Tzuyu", phone, "Med", "Brand", "5mg", 1, "VIP");
+            WalkInQueue.registerWalkIn(queue, CustomerFactory.create("VIP", "Tzuyu", phone), "Med", "Brand", "5mg", 1);
             check("Bad customer type", false);
         } catch (IllegalArgumentException e) {
             check("Bad customer type (" + e.getMessage() + ")", true);

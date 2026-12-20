@@ -3,13 +3,34 @@ The Pharmacy Stock & Queue Application is a desktop Java application built for a
 
 Group Members and Class Contributions
 
-Group Member	               Role	                   Classes Developed
-Nicole Villanueva	      Project Manager	       FileStorage, Report, Report rules
-Keirsten Dipon	        Lead Developer	       WalkInQueue, Medicine
-Lenlen Casyao	          Frontend Developer     Staff, Customer, User, Customer Types
-Jay Mark Gabito	        UI/UX Designer	       Appointment, AppointmentScheduler
-Kath Mariela Borabo	    Documentation	         Inventory
-Bernadette Españo 	    QA/Tester	             Admin
+1. Nicole Villanueva (Project Manager) 
+• FileStorage 
+• Report 
+• Report Rules
+
+2. Keirsten Dipon (Lead Developer)
+• WalkInQueue
+• Medicine
+
+
+3. Lenlen Casyao (Frontend Developer)     
+• Staff
+• Customer
+• User
+• Customer Types
+
+
+4. Jay Mark Gabito (UI/UX Designer)
+• Appointment
+• AppointmentScheduler
+
+
+5. Kath Mariela Borabo (Documentation)
+• Inventory
+
+
+6. Bernadette Españo (QA/Tester)
+• Admin
 
 How to Run the Program
 

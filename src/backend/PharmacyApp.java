@@ -233,10 +233,12 @@ public class PharmacyApp {
                 throw new IllegalStateException(
                         "Damaged CSV data on line " + lineNumber + " in " + medicineFile.getFileName() + ".");
             }
-            if (expiry.isBefore(LocalDate.now())) {
-                continue;
+            try {
+                inventory.addSavedMedicine(name, brand, dosage, qty, expiry);
+            } catch (IllegalArgumentException e) {
+                throw new IllegalStateException(
+                        "Damaged CSV data on line " + lineNumber + " in " + medicineFile.getFileName() + ".");
             }
-            inventory.addMedicine(name, brand, dosage, qty, expiry);
         }
     }
 
